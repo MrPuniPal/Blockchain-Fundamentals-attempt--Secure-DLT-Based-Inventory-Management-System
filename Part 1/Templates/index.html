@@ -1,0 +1,88 @@
+<h1>Blockchain assignment 2 Part 1</h1>
+<br/>
+<br/>
+<br/>
+<br/>
+Input the inventory:
+<br/>
+<input id="inventory" size="40" placeholder="Please enter the Inventory (A, B, C or D)"  />
+<br/>
+<br/>
+Input the item ID:
+<br/>
+<input id="ItemID" size="40" placeholder="Please enter the Item ID in 3 digits"  />
+<br/>
+<br/>
+Input the item quantity:
+<br/>
+<input id="itemQuantity" size="40" placeholder="Please enter the Item quantity"  />
+<br/>
+<br/>
+Input the item price:
+<br/>
+<input id="itemPrice" size="40" placeholder="Please enter the Item price"  />
+<br/>
+<br/>
+<button type="button" onclick="encrypt()">Sign and Submit record</button>
+<br/>
+<br/>
+RSA Result {PK,SK}:
+<br/>
+<br/>
+The signature that is being sent:
+<br/>
+<br/>
+<button type="button" onclick="encrypt()">Check if the signature has been verified or not.</button>
+<br/>
+<br/>
+Consnsus Protocol:
+<br/>
+The signature has successfully been verified/not verified.
+<br/>
+<br/>
+RSA process:
+<br/><br/>
+<!-- #Genrating n<br/>
+n_A = InvA_p * InvA_q<br/>
+n_B = InvB_p * InvB_q<br/>
+n_C = InvC_p * InvC_q<br/>
+n_D = InvD_p * InvD_q<br/>
+<br/><br/>
+#Generating Totient<br/>
+phi_A = (InvA_p - 1) * (InvA_q - 1)<br/>
+phi_B = (InvB_p - 1) * (InvB_q - 1)<br/>
+phi_C = (InvC_p - 1) * (InvC_q - 1)<br/>
+phi_D = (InvD_p - 1) * (InvD_q - 1)<br/>
+<br/>
+<br/>
+#Genertaing d<br/>
+d_A = pow(InvA_e, -1, phi_A)<br/>
+d_B = pow(InvB_e, -1, phi_B)<br/>
+d_C = pow(InvC_e, -1, phi_C)<br/>
+d_D = pow(InvD_e, -1, phi_D)<br/>
+<br/>
+<br/>
+#formatting public key<br/>
+Pk_A = (InvA_e, n_A)<br/>
+Pk_B = (InvB_e, n_B)<br/>
+Pk_C = (InvC_e, n_C)<br/>
+Pk_D = (InvD_e, n_D)<br/>
+<br/><br/>
+#formating private key/ secert key<br/>
+Sk_A = d_A<br/>
+Sk_B = d_B<br/>
+Sk_C = d_C<br/>
+Sk_D = d_D<br/>
+<br/><br/>
+print("Inventory A Public Key", Pk_A)<br/>
+print("Inventory B Public Key", Pk_B)<br/>
+print("Inventory C Public Key", Pk_C)<br/>
+print("Inventory D Public Key", Pk_D)<br/>
+<br/><br/>
+print("Inventory A Private key", Sk_A)<br/>
+print("Inventory B Private key", Sk_B)<br/>
+print("Inventory C Private key", Sk_C)<br/>
+print("Inventory D Private key", Sk_D)<br/>
+<br/><br/>
+
+ -->

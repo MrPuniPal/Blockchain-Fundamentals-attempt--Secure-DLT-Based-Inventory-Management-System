@@ -1,0 +1,6 @@
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "002", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}

@@ -36,6 +36,24 @@
 
       const payload = { inventory: `Inventory${inv}`, item_id: item, qty, price };
 
+      try {
+    const res  = await fetch('/api/record', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    // show each step
+    document.getElementById('output').textContent =
+      `1) Raw record saved: ${data.record}\n` +
+      `2) SHA-256 hash:  ${data.hash}\n` +
+      `3) Signature:    ${data.signature}\n` +
+      `4) Verified OK?: ${data.verified}`;
+  } catch (err) {
+    document.getElementById('output').textContent = `Error: ${err}`;
+  }
+
       
     }
   </script>

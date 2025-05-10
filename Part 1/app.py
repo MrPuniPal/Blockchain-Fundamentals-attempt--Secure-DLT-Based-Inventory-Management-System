@@ -1,5 +1,5 @@
-# app.py
-import os, json
+import os
+import json
 from hashlib import sha256
 from flask import Flask, request, jsonify, render_template
 from RSAstuff import load_key, sign, verify
@@ -12,37 +12,39 @@ def index():
 
 @app.route('/api/record', methods=['POST'])
 def record():
-    data       = request.get_json()
-    inv        = data['inventory']                     # e.g. "InventoryA"
+    data = request.get_json()
+    inv = data['inventory']
     record_str = json.dumps(data, sort_keys=True)
 
-    # ensure Database/ exists and build full path
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    db_dir   = os.path.join(base_dir, 'Database')
+    db_dir = os.path.join(base_dir, 'Database')
     os.makedirs(db_dir, exist_ok=True)
-    db_path  = os.path.join(db_dir, f'{inv}_ledger.txt')
+    db_path = os.path.join(db_dir, f'{inv}_ledger.txt')
 
-    # debug
-    print("Writing to:", db_path)
-    print("Record is:", record_str)
+    print(f"[app] Writing to: {db_path}")
+    print(f"[app] Record is: {record_str}")
 
-    # persist
     with open(db_path, 'a') as f:
         f.write(record_str + '\n')
 
-    # hash, sign, verify
     record_hash = sha256(record_str.encode()).hexdigest()
-    priv        = load_key(inv, 'private')
-    signature   = sign(bytes.fromhex(record_hash), priv)
-    pub         = load_key(inv, 'public')
-    verified    = verify(bytes.fromhex(record_hash), signature, pub)
+    priv = load_key(inv, 'private')
+    signature = sign(bytes.fromhex(record_hash), priv)
+    pub = load_key(inv, 'public')
+    verified = verify(bytes.fromhex(record_hash), signature, pub)
+
+    print(f"[app] Record hash: {record_hash}")
+    print(f"[app] Signature: {signature}")
+    print(f"[app] Verified: {verified}")
 
     return jsonify({
-        'record':    record_str,
-        'hash':      record_hash,
+        'record': record_str,
+        'hash': record_hash,
         'signature': signature,
-        'verified':  verified
+        'verified': verified
     })
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    # listen on all interfaces, use PORT env var or default to 5001
+    port = int(os.environ.get('PORT', 5001))
+    app.run(host='0.0.0.0', port=port, debug=True)

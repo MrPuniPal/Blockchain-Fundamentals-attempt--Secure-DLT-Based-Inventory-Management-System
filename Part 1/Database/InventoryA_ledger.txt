@@ -4,3 +4,10 @@
 {"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
 {"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
 {"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
+{"inventory": "InventoryA", "item_id": "003", "price": 11, "qty": 22}
+{"inventory": "InventoryA", "item_id": "444", "price": 44, "qty": 44}

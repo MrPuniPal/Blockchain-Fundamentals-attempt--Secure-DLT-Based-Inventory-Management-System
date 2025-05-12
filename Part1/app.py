@@ -9,7 +9,7 @@ BASE_DIR     = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
 DATABASE_DIR = os.path.join(BASE_DIR, 'Database')
 
-# Initialize Flask to connect
+# Initialize Flask to connect using static url for website access
 app = Flask(
     __name__,
     template_folder=TEMPLATE_DIR,
@@ -22,13 +22,14 @@ AUTH_NODES = ['InventoryA', 'InventoryB', 'InventoryC', 'InventoryD']
 
 @app.route('/')
 def index():
-    return send_from_directory(TEMPLATE_DIR, 'index.html')
+    return send_from_directory(TEMPLATE_DIR, 'index.html') # connecting html
 
 @app.route('/api/record', methods=['POST'])
 def record():
     data = request.get_json()
-    inv_full = data['inventory']
-    inv_letter = inv_full[-1]
+    inv_full = data['inventory'] # output InventoryA for example
+    inv_letter = inv_full[-1] #outputs A for thing as per tutor instruction
+    # posting information to html
 
     # Loading signer's RSA params also for outputing ont html
     key_file = os.path.join(BASE_DIR, 'keys', f"{inv_full}Key.json")

@@ -46,7 +46,7 @@
         return;
       }
       out.textContent =
-      `1. Raw record string: ${d.raw_record}\n\n` +
+      `1. Raw record string: ${d.raw_record}\n\n` + //d. etc.. is done since allows for object property access on the json which is returned from above
       `2. MD5 hash (hex): ${d.md5_hash}\n\n` +
       `MD5 hash (int): ${d.md5_int}\n` +
       `RSA Parameters for ${inv}\n` +

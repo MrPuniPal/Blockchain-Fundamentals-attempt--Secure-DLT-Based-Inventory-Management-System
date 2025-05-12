@@ -34,30 +34,37 @@
       price
     };
     try {
-      const res   = await fetch('/api/record', {
+      const res = await fetch('/api/record', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify(payload)
       });
-      const d     = await res.json();
-      const out   = document.getElementById('output');
+      const d = await res.json();
+      const out = document.getElementById('output');
+      if (!res.ok) {
+        out.textContent = `Error: ${d.error}\nVerifiers: ${d.verifiers.join(', ')}\nConsensus OK? ${d.consensus_ok}`;
+        return;
+      }
       out.textContent =
-`1. Raw record stored: ${d.raw_record}\n\n` +
-`2. MD5 hash (dec):  ${d.hash}\n\n` +
-`3. RSA Parameters\n` +
-`p: ${d.p}\n` +
-`q: ${d.q}\n` +
-`e: ${d.e}\n` +
-`n: ${d.n}\n` +
-`phi: ${d.phi}\n` +
-`d: ${d.d}\n\n` +
-`4. Public Key: ${JSON.stringify(d.public_key)}\n\n` +
-`5. Private Key: ${JSON.stringify(d.private_key)}\n\n` +
-`6. Signature (dec): ${d.signature}\n\n` +
-`7. signed by: Inventory${inv}\n\n` +
-`8. Signature equation: ${d.equation_sign}\n\n` +
-`9. Verification value: ${d.ver_dec}\n\n` +
-`equation verified: ${d.equation_ver}\n`;
+      `1. Raw record string: ${d.raw_record}\n\n` +
+      `2. MD5 hash (hex): ${d.md5_hash}\n\n` +
+      `MD5 hash (int): ${d.md5_int}\n` +
+      `RSA Parameters for ${inv}\n` +
+      `p: ${d.p}\n` +
+      `q: ${d.q}\n` +
+      `e: ${d.e}\n` +
+      `n: ${d.n}\n` +
+      `phi: ${d.phi}\n` +
+      `d: ${d.d}\n\n` +
+      `Public Key: ${JSON.stringify(d.public_key)}\n` +
+      `Private Key: ${JSON.stringify(d.private_key)}\n\n` +
+      `Signature Equation: ${d.signature_eq}\n\n` +
+      `3. Signature (dec): ${d.signature_dec}\n` +
+      `signed by: Inventory${inv}\n\n` +
+      `Verification Equation: ${d.ver_eq}\n\n` +
+      `4. Verification (dec): ${d.ver_dec}\n\n` +
+      `5. Verifiers: ${d.verifiers.join(', ')}\n\n` +
+      `6. Consensus reached?: ${d.consensus_ok}`;
     } catch(err) {
       document.getElementById('output').textContent = `Error: ${err}`;
     }

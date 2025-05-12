@@ -1,16 +1,14 @@
 import os
 import json
-from hashlib import sha256
-from collections import OrderedDict
+from hashlib import md5
 from flask import Flask, request, jsonify, send_from_directory
-from RSAstuff import get_keys, sign, verify
+from RSAstuff import get_keys, modinv
 
 # Paths
 BASE_DIR     = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
 DATABASE_DIR = os.path.join(BASE_DIR, 'Database')
 
-# Create the Flask app, serving index.html from templates/ at '/'
 app = Flask(
     __name__,
     static_folder=TEMPLATE_DIR,
@@ -19,46 +17,68 @@ app = Flask(
 
 @app.route('/')
 def index():
-    # Return the static HTML form
     return send_from_directory(TEMPLATE_DIR, 'index.html')
 
 @app.route('/api/record', methods=['POST'])
 def record():
-    # 1) Parse incoming JSON payload
-    data = request.get_json()
-    inv  = data['inventory']  # e.g. "InventoryA"
+    data       = request.get_json()
+    inv_full   = data['inventory']        # e.g. "InventoryA"
+    inv_letter = inv_full[-1]             # e.g. "A"
 
-    # 2) Build an ordered record: item_id, qty, price, location
-    order = OrderedDict([
-        ('item_id',  data['item_id']),
-        ('qty',      data['qty']),
-        ('price',    data['price']),
-        ('location', inv)
-    ])
-    # Serialize with no extra whitespace, preserving key order
-    rec_str = json.dumps(order, separators=(',', ':'))
+    # Load raw RSA parameters
+    key_file   = os.path.join(BASE_DIR, 'keys', f"{inv_full}Key.json")
+    raw        = json.load(open(key_file))
+    p          = int(raw['p'])
+    q          = int(raw['q'])
+    e          = int(raw['e'])
+    n          = p * q
+    phi        = (p - 1) * (q - 1)
+    d          = modinv(e, phi)
 
-    # 3) Persist to ledger file
+    # Build raw record string: item_id + qty + price + inventory letter
+    rec_str    = f"{data['item_id']}{data['qty']}{data['price']}{inv_letter}"
+
+    # Persist raw record
     os.makedirs(DATABASE_DIR, exist_ok=True)
-    ledger_file = os.path.join(DATABASE_DIR, f"{inv}_ledger.txt")
-    with open(ledger_file, 'a') as f:
+    ledger_path= os.path.join(DATABASE_DIR, f"{inv_full}_ledger.txt")
+    with open(ledger_path, 'a') as f:
         f.write(rec_str + '\n')
 
-    # 4) Compute SHA-256 hash of that exact record string
-    digest = sha256(rec_str.encode('utf-8')).hexdigest()
-    digest_bytes = bytes.fromhex(digest)
+    # MD5 hash and decimal conversion
+    digest_hex   = md5(rec_str.encode('utf-8')).hexdigest()
+    digest_dec   = str(int(digest_hex, 16))
+    digest_bytes = bytes.fromhex(digest_hex)
 
-    # 5) Derive RSA keys, sign the hash, verify the signature
-    pub, priv = get_keys(inv)               # pub = (n,e), priv = (n,d)
-    signature = sign(digest_bytes, priv)
-    verified  = verify(digest_bytes, signature, pub)
+    # RSA signature: m^d mod n
+    m_int       = int.from_bytes(digest_bytes, 'big')
+    sig_int     = pow(m_int, d, n)
+    sig_dec     = str(sig_int)
+    #verified    = (pow(sig_int, e, n) == m_int)
+    equation    = f"{m_int}^{d} mod {n} = {sig_int}"
 
-    # 6) Build and return JSON response
+    #RSA verfication sig^e mod n
+    verficationINT = pow(sig_int, e, n)
+    verficationDEC = str(verficationINT)
+    verified = (verficationINT == m_int)
+    equationVER = f"{sig_int}^{e} mod {n} = {verficationINT}"
+
+
+
+    # Return numeric fields as strings to avoid scientific notation
     response = {
-        **order,       # expands to the four fields in order
-        'hash':      digest,
-        'signature': signature,
-        'verified':  verified
+        'raw_record':    rec_str,
+        'hash':          digest_dec,
+        'signature':     sig_dec,
+        'equation':      equation,
+        'verified':      verficationDEC,
+        'p':             str(p),
+        'q':             str(q),
+        'e':             str(e),
+        'n':             str(n),
+        'phi':           str(phi),
+        'd':             str(d),
+        'public_key':    { 'n': str(n), 'e': str(e) },
+        'private_key':   { 'n': str(n), 'd': str(d) }
     }
     return jsonify(response)
 

@@ -2,65 +2,77 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <title>Blockchain assignment 2 Part 1</title>
+  <title>Blockchain Assignment 2 Part 1</title>
 </head>
 <body>
-  <h1>Blockchain assignment 2 Part 1</h1>
+  <h1>Blockchain Assignment 2 Part 1</h1>
 
-  Input the inventory:
-  <br/>
-  <input id="inventory" size="40" placeholder="A, B, C or D"  />
+  <label>Inventory (A, B, C, or D):<br/>
+    <input id="inventory" size="40" placeholder="A" />
+  </label>
   <br/><br/>
-  Input the item ID:
-  <br/>
-  <input id="itemID" size="40" placeholder="003"  />
+  <label>Item ID:<br/>
+    <input id="itemID" size="40" placeholder="003" />
+  </label>
   <br/><br/>
-  Input the item quantity:
-  <br/>
-  <input id="itemQuantity" size="40" placeholder="22"  />
+  <label>Quantity:<br/>
+    <input id="itemQuantity" size="40" placeholder="22" />
+  </label>
   <br/><br/>
-  Input the item price:
-  <br/>
-  <input id="itemPrice" size="40" placeholder="16"  />
+  <label>Price:<br/>
+    <input id="itemPrice" size="40" placeholder="16" />
+  </label>
   <br/><br/>
-  <button type="button" onclick="submitRecord()">Sign and Submit record</button>
+  <button type="button" onclick="submitRecord()">Sign and Submit Record</button>
 
-  <pre id="output" style="margin-top:1em; background:#f4f4f4; padding:1em;"></pre>
+  <h2>Output</h2>
+  <pre id="output" style="margin-top:1em; background:#f4f4f4; padding:1em; white-space: pre-wrap;"></pre>
 
   <script>
-  async function submitRecord() {
-    const inv   = document.getElementById('inventory').value.trim();
-    const item  = document.getElementById('itemID').value.trim();
-    const qty   = parseInt(document.getElementById('itemQuantity').value, 10);
-    const price = parseInt(document.getElementById('itemPrice').value, 10);
+    async function submitRecord() {
+      const inv   = document.getElementById('inventory').value.trim();
+      const item  = document.getElementById('itemID').value.trim();
+      const qty   = parseInt(document.getElementById('itemQuantity').value, 10);
+      const price = parseInt(document.getElementById('itemPrice').value, 10);
 
-    const payload = {
-      inventory: `Inventory${inv}`,
-      item_id:   item,
-      qty,
-      price
-    };
+      const payload = {
+        inventory: `Inventory${inv}`,
+        item_id:   item,
+        qty,
+        price
+      };
 
-    try {
-      const res  = await fetch('/api/record', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(payload),
-      });
-      const data = await res.json();
+      try {
+        const res  = await fetch('/api/record', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(payload),
+        });
+        const data = await res.json();
 
-      // show each step, pulling from the new response shape:
-      document.getElementById('output').textContent =
-        `1) Saved record:\n` +
-        `   item_id:  ${data.item_id}\n` +
-        `   qty:      ${data.qty}\n` +
-        `   price:    ${data.price}\n` +
-        `   location: ${data.location}\n\n` +
-        `2) SHA-256 hash:  ${data.hash}\n` +
-        `3) Signature:     ${data.signature}\n` +
-        `4) Verified OK?:  ${data.verified}`;
-    } catch (err) {
-      document.getElementById('output').textContent = `Error: ${err}`;
+        document.getElementById('output').textContent =
+          `1) Raw record stored: ${data.raw_record}\n` +
+          `2) MD5 hash (dec): ${data.hash}\n\n` +
+          `3) RSA Parameters\n` +
+          `p: ${data.p}\n` +
+          `q: ${data.q}\n` +
+          `e: ${data.e}\n` +
+          `n: ${data.n}\n` +
+          `phi: ${data.phi}\n` +
+          `d: ${data.d}\n` +
+          `4) Public Key: ${JSON.stringify(data.public_key)}\n` +
+          `5) Private Key: ${JSON.stringify(data.private_key)}\n\n` +
+          `6) Signature (dec): ${data.signature}\n` +
+          `signed by: Inventory${inv}\n` +
+          `7) Signature equation: ${data.equation}\n\n` +
+          `8) Verfication (dec): ${data.verified}\n` +
+          `9) Verification equation: ${data.equationVER}\n`; +
+          `verified by: Inventory${inv}`
+
+      } catch (err) {
+        document.getElementById('output').textContent = `Error: ${err}`;
+      }
     }
-  }
-</script>
+  </script>
+</body>
+</html>

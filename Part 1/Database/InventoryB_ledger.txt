@@ -1,1 +1,0 @@
-{"inventory": "InventoryB", "item_id": "222", "price": 16, "qty": 22}

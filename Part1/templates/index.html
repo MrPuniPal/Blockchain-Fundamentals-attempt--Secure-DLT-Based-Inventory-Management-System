@@ -28,34 +28,39 @@
   <pre id="output" style="margin-top:1em; background:#f4f4f4; padding:1em;"></pre>
 
   <script>
-    async function submitRecord() {
-      const inv = document.getElementById('inventory').value.trim();
-      const item = document.getElementById('itemID').value.trim();
-      const qty  = parseInt(document.getElementById('itemQuantity').value, 10);
-      const price = parseInt(document.getElementById('itemPrice').value, 10);
+  async function submitRecord() {
+    const inv   = document.getElementById('inventory').value.trim();
+    const item  = document.getElementById('itemID').value.trim();
+    const qty   = parseInt(document.getElementById('itemQuantity').value, 10);
+    const price = parseInt(document.getElementById('itemPrice').value, 10);
 
-      const payload = { inventory: `Inventory${inv}`, item_id: item, qty, price };
+    const payload = {
+      inventory: `Inventory${inv}`,
+      item_id:   item,
+      qty,
+      price
+    };
 
-      try {
-    const res  = await fetch('/api/record', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(payload)
-    });
-    const data = await res.json();
+    try {
+      const res  = await fetch('/api/record', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+      const data = await res.json();
 
-    // show each step
-    document.getElementById('output').textContent =
-      `1) Raw record saved: ${data.record}\n` +
-      `2) SHA-256 hash:  ${data.hash}\n` +
-      `3) Signature:    ${data.signature}\n` +
-      `4) Verified OK?: ${data.verified}`;
-  } catch (err) {
-    document.getElementById('output').textContent = `Error: ${err}`;
-  }
-
-      
+      // show each step, pulling from the new response shape:
+      document.getElementById('output').textContent =
+        `1) Saved record:\n` +
+        `   item_id:  ${data.item_id}\n` +
+        `   qty:      ${data.qty}\n` +
+        `   price:    ${data.price}\n` +
+        `   location: ${data.location}\n\n` +
+        `2) SHA-256 hash:  ${data.hash}\n` +
+        `3) Signature:     ${data.signature}\n` +
+        `4) Verified OK?:  ${data.verified}`;
+    } catch (err) {
+      document.getElementById('output').textContent = `Error: ${err}`;
     }
-  </script>
-</body>
-</html>
+  }
+</script>

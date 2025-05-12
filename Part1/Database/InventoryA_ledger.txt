@@ -1,2 +1,4 @@
 {"inventory": "InventoryA", "item_id": "003", "price": 16, "qty": 22}
 {"inventory": "InventoryA", "item_id": "111", "price": 11, "qty": 11}
+{"item_id":"003","qty":22,"price":16,"location":"InventoryA"}
+{"item_id":"003","qty":22,"price":16,"location":"InventoryA"}

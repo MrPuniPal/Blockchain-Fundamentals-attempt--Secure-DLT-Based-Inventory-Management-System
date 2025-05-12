@@ -17,7 +17,7 @@ app = Flask(
     static_url_path=''
 )
 
-# Authority nodes for PoA consensus, the nodes that can verify
+# Authority nodes for PoA consensus, the nodes that can verify, defining the authorties 
 AUTH_NODES = ['InventoryA', 'InventoryB', 'InventoryC', 'InventoryD']
 
 @app.route('/')
@@ -51,25 +51,25 @@ def record():
     sig_int = pow(m_int, d, n)
     equationSIG = f"{m_int}^{d} mod {n} = {sig_int}"
 
-    # PoA consensus: simulate each authority verifying with A's public key so that new record can be added to database
-    pub_signer, _ = get_keys(inv_full)
-    verifiers = [node for node in AUTH_NODES if pow(sig_int, pub_signer[1], pub_signer[0]) == m_int]
-    threshold = len(AUTH_NODES)//2 + 1
-    consensus_ok = len(verifiers) >= threshold
+    # PoA consensus: simulate each authority verifying with A's public key so that new record can be added to database, node verifies the inv thats called to see if its valid
+    pub_signer, _ = get_keys(inv_full) # gets public key of the inv siging so in this case in example its A
+    verifiers = [node for node in AUTH_NODES if pow(sig_int, pub_signer[1], pub_signer[0]) == m_int] # each node checks sigs A and sees if they can get the m back if they do success
+    threshold = len(AUTH_NODES)//2 + 1 # so counts how many people can verify halfs it and than pluses one so it mre than half so if it is than new record can be added
+    consensus_ok = len(verifiers) >= threshold # essential what i said above just combained both comments up there
 
     # If quorum not reached, reject, quorum is the amount of verfiers that verify the thing
-    if not consensus_ok:
+    if not consensus_ok: # if it doesn't meet more than half than new record doesn't get added to database and on the front end this message will be outputted
         return jsonify({'error':'Quorum not reached', 'verifiers':verifiers, 'consensus_ok':False}), 400
 
     # Persist approved record, if the consenus is valid add new record to dataase
     os.makedirs(DATABASE_DIR, exist_ok=True)
     ledger_file = os.path.join(DATABASE_DIR, f"{inv_full}_ledger.txt")
     with open(ledger_file, 'a') as f:
-        f.write(rec_str + '\n')
+        f.write(rec_str + '\n') # so after the consensus PoA does work and is tru this part just adds the record in its respected database place
 
     
     ver_int  = pow(sig_int, e, n)
-    equationVER = f"{sig_int}^{e} mod {n} = {ver_int}"
+    equationVER = f"{sig_int}^{e} mod {n} = {ver_int}" #verification formula and values
 
     # Build response, this is here so in the html code we can call 
     response = {
@@ -95,4 +95,4 @@ def record():
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5001))
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host='0.0.0.0', port=port, debug=True) # stuff to allow the html stuff to work and connect, i beleive.

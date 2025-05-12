@@ -3,3 +3,4 @@
 {"item_id":"003","qty":22,"price":16,"location":"InventoryB"}
 0032216B
 0032216B
+0032216B

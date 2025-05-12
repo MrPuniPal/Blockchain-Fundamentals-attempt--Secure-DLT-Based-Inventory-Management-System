@@ -1,3 +1,4 @@
 {"inventory": "InventoryD", "item_id": "003", "price": 16, "qty": 22}
 {"inventory": "InventoryD", "item_id": "003", "price": 16, "qty": 22}
 0032216D
+0032216D

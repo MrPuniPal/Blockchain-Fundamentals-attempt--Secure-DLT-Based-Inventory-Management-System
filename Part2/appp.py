@@ -2,7 +2,7 @@ import os
 import json
 from hashlib import md5
 from flask import Flask, request, jsonify, send_from_directory
-from multisignature import egcd, modinv, load_pkg, load_identities, derive_secret_keys, hash_to_int, harn_sign, harn_verify
+from multisignature import egcd, load_pkg, load_identities, derive_secret_keys, hash_to_int, harn_sign, harn_verify, modinv
 
 # Paths from the folder
 BASE_DIR     = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +17,8 @@ app = Flask(
     static_url_path=''
 )
 
+# Authority nodes for PoA consensus, the nodes that can verify, defining the authorties 
+#AUTH_NODES = ['InventoryA', 'InventoryB', 'InventoryC', 'InventoryD']
 
 @app.route('/')
 def index():
@@ -25,10 +27,13 @@ def index():
 @app.route('/api/record', methods=['POST'])
 def record():
     data = request.get_json()
-    
+    inv_full = data['inventory'] # output InventoryA for example
+    inv_letter = inv_full[-1] #outputs A for thing as per tutor instruction
+    # posting information to html
+
     # Loading signer's RSA params also for outputing ont html
-    pkg_file = os.path.join(BASE_DIR, 'keys1', f"pkg.json")
-    raw = json.load(open(pkg_file))
+    pkgkey_file = os.path.join(BASE_DIR, 'keys1', f"{inv_full}pkg.json")
+    raw = json.load(open(pkgkey_file))
     p = int(raw['p'])
     q = int(raw['q'])
     e = int(raw['e'])

@@ -47,9 +47,10 @@ def record():
     # Compute MD5 hash and do it in int 
     digest_hex = md5(rec_str.encode('utf-8')).hexdigest()
     m_int = int(digest_hex, 16)
+    m_dec = str(int(digest_hex, 16))
 
     # Signature s = m^d mod n
-    sig_int = pow(m_int, d, n)
+    sig_int = pow(m_int, d, n) # need to use int when calculating getting type error if i use dec
     equationSIG = f"{m_int}^{d} mod {n} = {sig_int}"
 
     # PoA consensus: simulate each authority verifying with A's public key so that new record can be added to database, node verifies the inv thats called to see if its valid
@@ -76,7 +77,7 @@ def record():
     response = {
         'raw_record': rec_str,
         'md5_hash': digest_hex,
-        'md5_int': m_int,
+        'md5_dec': m_dec,
         'signature_eq': equationSIG,
         'signature_dec': str(sig_int),
         'ver_dec': str(ver_int),

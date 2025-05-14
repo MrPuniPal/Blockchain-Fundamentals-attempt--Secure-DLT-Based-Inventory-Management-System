@@ -12,5 +12,17 @@
 
    <h2>Quantity Information</h2>
   <pre id="output" style="background:#f4f4f4; padding:1em; white-space: pre-wrap;"></pre>
-  
+
+  <script>
+    async function submitQuerey(){
+        const itemID = document.getElemenetByID('quereyID').value.trim();
+        const quantityOut = document.getElementById('quereyOut');
+        if (!itemID){
+            quantityOut.textContent = '!!! PLEASE ENTER ITEM ID !!!'
+        }
+    }
+
+
+
+  </script>
 </html>

@@ -91,7 +91,7 @@ def record():
         'phi': str(phi),
         'd': str(d),
         'public_key': {'n':str(n),'e':str(e)},
-        'private_key': {'d':str(d)}
+        'private_key': {'d':str(d), 'n':str(n)}
     }
     return jsonify(response)
 

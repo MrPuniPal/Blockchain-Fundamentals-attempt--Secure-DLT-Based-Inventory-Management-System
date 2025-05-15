@@ -56,12 +56,12 @@
       `n: ${d.n}\n` +
       `phi: ${d.phi}\n` +
       `d: ${d.d}\n\n` +
-      `Public Key: ${JSON.stringify(d.public_key)}\n` +
-      `Private Key: ${JSON.stringify(d.private_key)}\n\n` +
-      `Signature Equation: ${d.signature_eq}\n\n` +
+      `Public Key, (n, e): ${JSON.stringify(d.public_key)}\n` +
+      `Private Key, (d, n): ${JSON.stringify(d.private_key)}\n\n` +
+      `Signature Equation m^d mod n: ${d.signature_eq}\n\n` +
       `3. Signature (dec): ${d.signature_dec}\n` +
       `signed by: Inventory${inv}\n\n` +
-      `Verification Equation: ${d.ver_eq}\n\n` +
+      `Verification Equation sig^e mod n: ${d.ver_eq}\n\n` +
       `4. Verification (dec): ${d.ver_dec}\n\n` +
       `5. Verifiers: ${d.verifiers.join(', ')}\n\n` +
       `6. Consensus reached?: ${d.consensus_ok}`;

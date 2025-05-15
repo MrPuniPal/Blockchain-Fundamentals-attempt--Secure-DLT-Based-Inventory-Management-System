@@ -2,7 +2,8 @@ import os
 import json
 from hashlib import md5
 
-# RSA helpers from part 1 to do pkg stuff and other stuff
+# ─── RSA helpers ─────────────────────────────────────────────────────────────
+
 def egcd(a, b):
     if b == 0:
         return (a, 1, 0)
@@ -15,31 +16,55 @@ def modinv(e, phi):
         raise ValueError("e and φ(n) are not coprime")
     return x % phi
 
-# PKG key setup
-def load_pkg():
-    # get the n phi and d for pkg
-    fn = os.path.join('keys1', 'pkg.json')
-    data = json.load(open(fn))
-    p, q, e = int(data['p']), int(data['q']), int(data['e'])
-    n = p * q
-    phi = (p - 1) * (q - 1)
-    d = modinv(e, phi)
-    return {'n': n, 'e': e, 'd': d, 'phi': phi}
+# ─── PKG key setup ───────────────────────────────────────────────────────────
 
-# Load identities & random nonces 
+def load_pkg():
+    # ALWAYS load pkg.json from the same folder as this file
+    base = os.path.dirname(os.path.abspath(__file__))
+    fn   = os.path.join(base, 'keys1', 'pkg.json')
+    # DEBUG: print to stderr so we know exactly which file we're opening
+    import sys
+    print(f"[MULTI] loading pkg.json from: {fn}", file=sys.stderr)
+    data = json.load(open(fn, 'r'))
+    p, q, e = int(data['p']), int(data['q']), int(data['e'])
+    n       = p * q
+    phi     = (p - 1) * (q - 1)
+    d       = modinv(e, phi)
+    return {'n':n, 'e':e, 'd':d, 'phi':phi}
+
+
+# ─── Identity & secret keys ──────────────────────────────────────────────────
+
 def load_identities():
-    # get values if id and rand from keys1
+    """
+    For each L in A–D, load:
+      - keys1/inventory{L}ID.json   (one key, whose value is the integer ID)
+      - keys1/random{L}.json        (one key, whose value is the integer nonce)
+    We don’t care what the key names actually are, just that there’s exactly one.
+    """
+    base = os.path.dirname(os.path.abspath(__file__))
     identities = {}
+
     for L in ['A','B','C','D']:
-        id_data   = json.load(open(f'keys1/inventory{L}ID.json'))
-        rand_data = json.load(open(f'keys1/random{L}.json'))
+        # 1) load the ID file and grab its single integer
+        id_fn   = os.path.join(base, 'keys1', f'inventory{L}ID.json')
+        id_data = json.load(open(id_fn, 'r'))
+        # extract the one integer value in the dict
+        ID_val  = next(v for v in id_data.values() if isinstance(v, int))
+
+        # 2) load the random file and grab its one integer
+        rand_fn  = os.path.join(base, 'keys1', f'random{L}.json')
+        rand_data= json.load(open(rand_fn, 'r'))
+        RAND_val = next(v for v in rand_data.values() if isinstance(v, int))
+
         identities[f'Inventory{L}'] = {
-            'ID':   int(id_data[f'ID{L}']),
-            'rand': int(rand_data[f'rand{L}'])
+            'ID':   ID_val,
+            'rand': RAND_val
         }
+
     return identities
 
-# Derive each node’s secret key (ID^d mod n) 
+
 def derive_secret_keys(pkg, identities):
     SKs = {}
     n, d = pkg['n'], pkg['d']
@@ -47,54 +72,42 @@ def derive_secret_keys(pkg, identities):
         SKs[node] = pow(meta['ID'], d, n)
     return SKs
 
-# Hash message to integer
+# ─── Hash-to-int for multi-sig ────────────────────────────────────────────────
+
 def hash_to_int(s):
     h = md5(s.encode('utf-8')).hexdigest()
     return int(h, 16)
 
-# Harn multi-signature: signing 
+# ─── Harn multi-signature ────────────────────────────────────────────────────
+
 def harn_sign(pkg, identities, SKs, message):
-    # USE EACH NODE RAND VALUE
-    # COMPUTE T_I = R_I^E MOD N
-    # AGGGERATE T
-    #COMPUTE HASHTOINT OF MESSAGE
-    # do s_i = SK_i x r_i^H mod n
-    # agggerate S
-    #returen T S t_i and s_i
     n, e = pkg['n'], pkg['e']
-    # 1 & 2. prepare t_i
-    tis = {}
-    for node, meta in identities.items():
-        r_i = meta['rand']
-        tis[node] = pow(r_i, e, n)
-    # 3. aggregate T
+    # 1) compute t_i = r_i^e mod n
+    tis = { node: pow(meta['rand'], e, n)
+            for node, meta in identities.items() }
+    # 2) aggregate T
     T = 1
     for t in tis.values():
         T = (T * t) % n
-    # 4. challenge H
+    # 3) challenge H = H(T‖message)
     H = hash_to_int(f"{T}|{message}")
-    # 5. compute s_i
+    # 4) compute s_i = SK_i * r_i^H mod n
     sis = {}
-    for node in identities:
-        r_i = identities[node]['rand']
-        SK  = SKs[node]
-        sis[node] = (SK * pow(r_i, H, n)) % n
-    # 6. aggregate S
+    for node, meta in identities.items():
+        sis[node] = (SKs[node] * pow(meta['rand'], H, n)) % n
+    # 5) aggregate S
     S = 1
     for s in sis.values():
         S = (S * s) % n
     return T, S, tis, sis
 
-# Harn multi-signature: verification
 def harn_verify(pkg, identities, message, T, S):
-    # compute S^e mod n and that should be equal to the agggerate of id_i * T^H mod n
-    # compute left hand side than right hand side
     n, e = pkg['n'], pkg['e']
-    lhs = pow(S, e, n)
-    H = hash_to_int(f"{T}|{message}")
+    lhs  = pow(S, e, n)
+    H    = hash_to_int(f"{T}|{message}")
+    # compute ∏ ID_i * T^H
     prod_ID = 1
     for meta in identities.values():
-        prod_ID = (prod_ID * meta['ID']) % n # this agggggerates the id values i think
+        prod_ID = (prod_ID * meta['ID']) % n
     rhs = (prod_ID * pow(T, H, n)) % n
-
     return lhs == rhs

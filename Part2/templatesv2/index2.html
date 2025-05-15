@@ -1,65 +1,85 @@
 <!DOCTYPE html>
-<html>
-    <title>Blockchain Assignment 2 Part 2</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blockchain Assignment 2 Part 2</title>
 </head>
 <body>
   <h1>Blockchain Assignment 2 Part 2</h1>
 
   <label>Item ID:<br>
     <input id="itemID" placeholder="003" size="5">
-  </label><br><br>
-   <button onclick="submitQuerey()">Quantity Information</button>
+  </label>
+  <button onclick="submitQuery()">Get Quantity</button>
 
-   <h2>Quantity Information</h2>
-  <pre id="output" style="background:#f4f4f4; padding:1em; white-space: pre-wrap;"></pre>
+  <h2>Quantity & Multi-Sig Details</h2>
+  <pre id="output"
+       style="background:#f4f4f4; padding:1em; white-space: pre-wrap;"></pre>
 
   <script>
-    async function submitQuerey(){
-        const item_ID = document.getElemenetByID('quereyID').value.trim();
-        const quantityOut = {
-            itemID: item_ID
-        };
-        try {
-      const res = await fetch('/api/record', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify(quantityOut)
-      });
-      const d = await res.json();
-      const out = document.getElementById('output');
-    
-      out.textContent =
-      `1. PKG Parameters ${d.raw_record}\n\n` + //d. etc.. is done since allows for object property access on the json which is returned from above, show calculations and values to comput pkg private and public key.
-      `Secret key generation for Inventory A: ${d.md5_hash}\n` + //send id to pkg and compute secret keys
-      `Secret key generation for Inventory B: ${d.md5_dec}\n\n` +
-      `Secret key generation for Inventory C${inv}\n` +
-      `Secret key generation for Inventory D${inv}\n` +//send secret keys back to the inventories
-      `t_1 generation: r_1^e mod n${inv}\n` + //create individual t value for each of the inventories. 
-      `t_2 generation: r_2^e mod n${inv}\n` +
-      `t_3 generation: r_3^e mod n${inv}\n` +
-      `t_4 generation: r_4^e mod n${inv}\n` + //share all the t value with other inventories.
-      `compute t = (t_1 * t_2 * t_3 * t_4) mod n${inv}\n` +
-      `compute md5 Hash(t, quantity):${inv}\n` + //hash the t value and quantity together with md5 hash algorithm
-      `s_1 = g_1 * r_1 ^ Hash(t,quantity) mod n${inv}\n` + //compute signature for each inventory and share with all inventories. 
-      `s_2 = g_2 * r_2 ^ Hash(t,quantity) mod n${inv}\n` +
-      `s_3 = g_3 * r_3 ^ Hash(t,quantity) mod n${inv}\n` +
-      `s_4 = g_4 * r_4 ^ Hash(t,quantity) mod n${inv}\n` +
-      `Compution of the Harn identity based signature (s = s_1*s_2*s_3*s_4modn) s=${inv}\n` + //compute the signature
-      `Multi Signature = {t,s} = ${inv}\n` +
-      `Whole message being sent {m, t, s} = ${inv}\n` +//message from each inventory gets sent to the pkg
-      'Validation\n' +
-      `Compute s^e mod n = ${inv}\n` +
-      `(i_1 * i_2 * i_3) * t ^Hash(t,m) mod n${inv}\n` + //if both these calculations are equal then the signature is valid.
-      `Is the signature valid based on the two above calculation?${inv}\n` +
-      
-      `6. Consensus reached?: ${d.consensus_ok}`;
-    } catch(err) {
-      document.getElementById('output').textContent = `Error: ${err}`;
+  async function submitQuery() {
+    const itemID = document.getElementById('itemID').value.trim();
+    if (!itemID) {
+      return document.getElementById('output')
+             .textContent = 'Please enter an Item ID';
     }
 
+    const res = await fetch('/api/query', {
+      method:  'POST',
+      headers: { 'Content-Type':'application/json' },
+      body:    JSON.stringify({ item_id: itemID })
+    });
+    const d = await res.json();
+    const out = document.getElementById('output');
+
+    if (!res.ok) {
+      return out.textContent = `Error: ${d.error}`;
     }
 
+    out.textContent =
+`1) Queried Item ID: ${d.item_id}
+   Agreed Quantity: ${d.quantity}
 
+2) PKG Parameters:
+   n:   ${d.n}
+   e:   ${d.e}
+   φ(n): ${d.phi}
+   d:   ${d.d_pkg}
 
+3) Per-node secret keys & nonces:
+   InventoryA → SK: ${d.SKs.InventoryA}, r: ${d.ris.InventoryA}
+   InventoryB → SK: ${d.SKs.InventoryB}, r: ${d.ris.InventoryB}
+   InventoryC → SK: ${d.SKs.InventoryC}, r: ${d.ris.InventoryC}
+   InventoryD → SK: ${d.SKs.InventoryD}, r: ${d.ris.InventoryD}
+
+4) Commitments tᵢ = rᵢᵉ mod n:
+   t_A: ${d.tis.InventoryA}
+   t_B: ${d.tis.InventoryB}
+   t_C: ${d.tis.InventoryC}
+   t_D: ${d.tis.InventoryD}
+
+5) Partial signatures sᵢ:
+   s_A: ${d.sis.InventoryA}
+   s_B: ${d.sis.InventoryB}
+   s_C: ${d.sis.InventoryC}
+   s_D: ${d.sis.InventoryD}
+
+6) Aggregate commitment T: ${d.T}
+7) Aggregate signature S: ${d.aggregated_sig}
+
+8) Encrypted for Officer (hex):
+   ${d.encrypted_hex}
+
+9) Final: multi-sig verified = ${d.verified}
+
+10) aggerated IDS mod n = ${d.prodID}
+
+11) LHS = S^e mod n = ${d.lhs}
+
+12) RHS = aggreagated ID * T^H mod n = ${d.rhs}
+
+13) Signature valid?, ${d.verified}`;
+  }
   </script>
+</body>
 </html>

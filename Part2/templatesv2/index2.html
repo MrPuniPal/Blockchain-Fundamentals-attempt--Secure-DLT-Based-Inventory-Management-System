@@ -6,16 +6,13 @@
 </head>
 <body>
   <h1>Blockchain Assignment 2 Part 2</h1>
-
   <label>Item ID:<br>
     <input id="itemID" placeholder="003" size="5">
   </label>
   <button onclick="submitQuery()">Get Quantity</button>
-
   <h2>Quantity & Multi-Sig Details</h2>
   <pre id="output"
        style="background:#f4f4f4; padding:1em; white-space: pre-wrap;"></pre>
-
   <script>
   async function submitQuery() {
     const itemID = document.getElementById('itemID').value.trim();
@@ -23,7 +20,6 @@
       return document.getElementById('output')
              .textContent = 'Please enter an Item ID';
     }
-
     const res = await fetch('/api/query', {
       method:  'POST',
       headers: { 'Content-Type':'application/json' },
@@ -31,54 +27,52 @@
     });
     const d = await res.json();
     const out = document.getElementById('output');
-
     if (!res.ok) {
       return out.textContent = `Error: ${d.error}`;
     }
+    out.textContent = //different way from part 1 here we dont use the + and , we do it all in one back tick and instead of doing \n this way allows to froamtt like we want
+    `1) Queried Item ID: ${d.item_id}
+    Agreed Quantity: ${d.quantity}
 
-    out.textContent =
-`1) Queried Item ID: ${d.item_id}
-   Agreed Quantity: ${d.quantity}
-
-2) PKG Parameters:
-   n:   ${d.n}
-   e:   ${d.e}
-   φ(n): ${d.phi}
-   d:   ${d.d_pkg}
-
-3) Per-node secret keys & nonces:
-   InventoryA → SK: ${d.SKs.InventoryA}, r: ${d.ris.InventoryA}
-   InventoryB → SK: ${d.SKs.InventoryB}, r: ${d.ris.InventoryB}
-   InventoryC → SK: ${d.SKs.InventoryC}, r: ${d.ris.InventoryC}
-   InventoryD → SK: ${d.SKs.InventoryD}, r: ${d.ris.InventoryD}
-
-4) Commitments tᵢ = rᵢᵉ mod n:
-   t_A: ${d.tis.InventoryA}
-   t_B: ${d.tis.InventoryB}
-   t_C: ${d.tis.InventoryC}
-   t_D: ${d.tis.InventoryD}
-
-5) Partial signatures sᵢ:
-   s_A: ${d.sis.InventoryA}
-   s_B: ${d.sis.InventoryB}
-   s_C: ${d.sis.InventoryC}
-   s_D: ${d.sis.InventoryD}
-
-6) Aggregate commitment T: ${d.T}
-7) Aggregate signature S: ${d.aggregated_sig}
-
-8) Encrypted for Officer (hex):
-   ${d.encrypted_hex}
-
-9) Final: multi-sig verified = ${d.verified}
-
-10) aggerated IDS mod n = ${d.prodID}
-
-11) LHS = S^e mod n = ${d.lhs}
-
-12) RHS = aggreagated ID * T^H mod n = ${d.rhs}
-
-13) Signature valid?, ${d.verified}`;
+    2) PKG Parameters:
+    n:   ${d.n}
+    e:   ${d.e}
+    phi: ${d.phi}
+    d:   ${d.d_pkg}
+    
+    3) Per-node secret keys & nonces:
+    InventoryA → SK: ${d.SKs.InventoryA}, r: ${d.ris.InventoryA}
+    InventoryB → SK: ${d.SKs.InventoryB}, r: ${d.ris.InventoryB}
+    InventoryC → SK: ${d.SKs.InventoryC}, r: ${d.ris.InventoryC}
+    InventoryD → SK: ${d.SKs.InventoryD}, r: ${d.ris.InventoryD}
+    
+    4) Commitments tᵢ = rᵢᵉ mod n:
+    t_A: ${d.tis.InventoryA}
+    t_B: ${d.tis.InventoryB}
+    t_C: ${d.tis.InventoryC}
+    t_D: ${d.tis.InventoryD}
+    
+    5) Partial signatures sᵢ:
+    s_A: ${d.sis.InventoryA}
+    s_B: ${d.sis.InventoryB}
+    s_C: ${d.sis.InventoryC}
+    s_D: ${d.sis.InventoryD}
+    
+    6) Aggregate commitment T: ${d.T}
+    
+    7) Aggregate signature S: ${d.aggregated_sig}
+    
+    8) Encrypted for Officer (hex): ${d.encrypted_hex}
+    
+    9) Final: multi-sig verified = ${d.verified}
+    
+    10) aggerated IDS mod n = ${d.prodID}
+    
+    11) LHS = S^e mod n = ${d.lhs}
+    
+    12) RHS = aggreagated ID * T^H mod n = ${d.rhs}
+    
+    13) Signature valid?, ${d.verified}`;
   }
   </script>
 </body>

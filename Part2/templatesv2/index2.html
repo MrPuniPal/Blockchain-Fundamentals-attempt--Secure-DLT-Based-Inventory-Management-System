@@ -21,9 +21,9 @@
              .textContent = 'Please enter an Item ID';
     }
     const res = await fetch('/api/query', {
-      method:  'POST',
+      method: 'POST',
       headers: { 'Content-Type':'application/json' },
-      body:    JSON.stringify({ item_id: itemID })
+      body: JSON.stringify({ item_id: itemID })
     });
     const d = await res.json();
     const out = document.getElementById('output');

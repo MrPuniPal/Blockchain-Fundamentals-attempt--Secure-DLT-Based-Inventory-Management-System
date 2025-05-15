@@ -3,7 +3,6 @@ import json
 from hashlib import md5
 
 # RSA helpers sanme from part 1
-
 def egcd(a, b):
     if b == 0:
         return (a, 1, 0)
@@ -17,11 +16,10 @@ def modinv(e, phi):
     return x % phi
 
 # PKG key setup 
-
 def load_pkg():
     # ALWAYS load pkg.json from the same folder as this file // this is done since it wasnt reading the def so we did this to help the apppp read the def
     base = os.path.dirname(os.path.abspath(__file__))
-    fn = os.path.join(base, 'keys1', 'pkg.json')
+    fn = os.path.join(base, 'keys1', 'pkg.json') # fn means file name if you didnt now and f means file
     # DEBUG: print to stderr so we know exactly which file we're opening
     import sys
     print(f"[MULTI] loading pkg.json from: {fn}", file=sys.stderr)
@@ -32,8 +30,7 @@ def load_pkg():
     d = modinv(e, phi)
     return {'n':n, 'e':e, 'd':d, 'phi':phi}
 
-# Identity & secret keys 
-
+# Identity n secret keys 
 def load_identities():
     # same thing as above
     base = os.path.dirname(os.path.abspath(__file__))
@@ -67,13 +64,11 @@ def derive_secret_keys(pkg, identities):
     return SKs
 
 # Hash-to-int for multisig 
-
 def hash_to_int(s):
     h = md5(s.encode('utf-8')).hexdigest()
     return int(h, 16)
 
 #  Harn multisignature 
-
 def harn_sign(pkg, identities, SKs, message):
     n, e = pkg['n'], pkg['e']
     # 1. compute t_i = r_i^e mod n

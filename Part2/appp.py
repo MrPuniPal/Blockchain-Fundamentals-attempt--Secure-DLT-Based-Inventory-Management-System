@@ -68,7 +68,7 @@ def api_query():
     body = request.get_json() or {}
     item_id = str(body.get('item_id','')).strip()
     if not item_id:
-        return jsonify({'error':'Missing item_id'}), 400
+        return jsonify({'error':'Missing item_id'})
 
     # 1. each node looks up quantity
     quantities = {}
@@ -77,7 +77,7 @@ def api_query():
         if isinstance(rec, dict) and 'qty' in rec:
             quantities[node] = int(rec['qty'])
     if not quantities:
-        return jsonify({'error':f'No record for item {item_id}'}), 404
+        return jsonify({'error':f'No record for item {item_id}'})
 
     qty0 = next(iter(quantities.values()))
 
@@ -85,7 +85,7 @@ def api_query():
     message = f"{item_id}|{qty0}"
     T, S, tis, sis = harn_sign(pkg, idents, SKs, message)
     if not harn_verify(pkg, idents, message, T, S):
-        return jsonify({'error':'Multisig verification failed'}), 500
+        return jsonify({'error':'Multisig verification failed'})
     # compute harn
     H = hash_to_int(f"{T}|{message}")
     lhs = pow(S, pkg['e'], pkg['n'])
@@ -94,7 +94,7 @@ def api_query():
         prodID = (prodID * meta['ID']) % pkg['n']
     rhs = (prodID * pow(T, H, pkg['n'])) % pkg['n']
     if lhs != rhs:
-        return jsonify({'error': 'Multi sig invalid', 'lhs': str(lhs), 'rhs': str(rhs)}), 500
+        return jsonify({'error': 'Multi sig invalid', 'lhs': str(lhs), 'rhs': str(rhs)})
 
     # 3. raw RSA encrypt for Officer
     plaintext_bytes = f"{item_id}|{qty0}|{S}".encode('utf-8')
@@ -102,13 +102,13 @@ def api_query():
     c_int = pow(m_int, officer_e, officer_n)
     encrypted_hex = hex(c_int)[2:]
 
-    # 4. prepare per-node data
+    # 4. prepare per-node data, the data needed to show stuff
     ris = { node: idents[node]['rand'] for node in idents }
     SKs_str = { node: str(SK) for node, SK in SKs.items() }
     tis_str = { node: str(t) for node, t in tis.items() }
     sis_str = { node: str(s) for node, s in sis.items() }
 
-    # 5. return everything
+    # 5. return everything, build string to ouput values in html
     return jsonify({
         'item_id': item_id,
         'quantity': qty0,
@@ -131,4 +131,4 @@ def api_query():
     })
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5002, debug=True)
+    app.run(host='0.0.0.0', port=5002, debug=True) # running diff port from part 1 to ensure htat there isnt any interference happning or could happen

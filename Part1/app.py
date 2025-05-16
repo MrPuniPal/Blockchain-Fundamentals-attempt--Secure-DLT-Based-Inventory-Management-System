@@ -5,7 +5,7 @@ from flask import Flask, request, jsonify, send_from_directory
 from RSAstuff import get_keys, modinv
 
 # Paths from the folder
-BASE_DIR     = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
 DATABASE_DIR = os.path.join(BASE_DIR, 'Database')
 
